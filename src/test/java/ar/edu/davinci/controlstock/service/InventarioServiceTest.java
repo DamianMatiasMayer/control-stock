@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import ar.edu.davinci.controlstock.entity.AlertaStock;
@@ -22,7 +23,8 @@ import ar.edu.davinci.controlstock.repository.ExistenciaRepository;
 import ar.edu.davinci.controlstock.repository.MovimientoStockRepository;
 import ar.edu.davinci.controlstock.repository.ProductoRepository;
 
-@SpringBootTest(properties = "spring.sql.init.mode=never")
+@SpringBootTest(properties = "controlstock.datos-demo=false")
+@ActiveProfiles("test")
 @Transactional
 class InventarioServiceTest {
 
