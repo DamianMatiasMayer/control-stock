@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Sin permiso - Control de Stock</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<h1>No tenés permiso</h1>
+<p class="error">Tu usuario no tiene permiso para usar esta parte del sistema.</p>
+<a th:href="@{/stock}">Volver al stock</a>
+</body>
+</html>

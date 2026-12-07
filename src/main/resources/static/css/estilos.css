@@ -77,3 +77,20 @@ th {
 .paginacion span {
     margin-right: 1rem;
 }
+
+.barra {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 0 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #ccc;
+}
+
+.usuario-conectado {
+    margin-left: auto;
+}
+
+.form-salir {
+    margin: 0;
+}

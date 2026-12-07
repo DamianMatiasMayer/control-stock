@@ -8,6 +8,8 @@
 <body>
     <h1>Registrar egreso</h1>
 
+    <div th:replace="~{fragmentos :: barra}"></div>
+
     <p>
         <strong th:text="${existencia.producto.nombre}">Yerba 1 kg</strong>
         en <strong th:text="${existencia.deposito.nombre}">Central</strong>.

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ingresar - Control de Stock</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<h1>Control de Stock</h1>
+<p th:if="${param.error}" class="error">Usuario o contraseña incorrectos.</p>
+<p th:if="${param.salir}">Cerraste sesión.</p>
+<form th:action="@{/login}" method="post">
+    <label>Usuario <input type="text" name="username" required autofocus></label>
+    <label>Contraseña <input type="password" name="password" required></label>
+    <button type="submit">Ingresar</button>
+</form>
+</body>
+</html>

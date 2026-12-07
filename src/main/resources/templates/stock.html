@@ -9,6 +9,8 @@
 <body>
     <h1>Stock por depósito</h1>
 
+    <div th:replace="~{fragmentos :: barra}"></div>
+
     <form class="filtros" th:action="@{/stock}" method="get">
         <label for="depositoId">Depósito</label>
         <select id="depositoId" name="depositoId">
