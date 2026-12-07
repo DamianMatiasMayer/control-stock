@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Usuarios - Control de Stock</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}" />
+</head>
+
+<body>
+    <div th:replace="~{fragmentos :: barra}"></div>
+    <h1>Usuarios</h1>
+
+    <p th:if="${mensaje}" class="exito" th:text="${mensaje}">Usuario creado</p>
+    <p th:if="${error}" class="error" th:text="${error}">No se pudo</p>
+    <a th:href="@{/usuarios/nuevo}">Nuevo usuario</a>
+    <table>
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="usuario : ${usuarios}">
+                <td th:text="${usuario.username}">admin</td>
+                <td th:text="${usuario.rol}">ADMIN</td>
+                <td th:text="${usuario.activo} ? 'Activo' : 'Inactivo'">Activo</td>
+                <td>
+                    <form th:action="@{/usuarios/{id}/estado(id=${usuario.id})}" method="post">
+                        <button type="submit" th:text="${usuario.activo} ? 'Desactivar' : 'Activar'">Desactivar</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+
+</html>

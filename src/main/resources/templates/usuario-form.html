@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nuevo usuario - Control de Stock</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<div th:replace="~{fragmentos :: barra}"></div>
+<h1>Nuevo usuario</h1>
+<form th:action="@{/usuarios}" th:object="${usuarioForm}" method="post">
+    <label>Usuario
+        <input type="text" th:field="*{username}">
+    </label>
+    <p class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Error</p>
+
+    <label>Contraseña
+        <input type="password" th:field="*{password}">
+    </label>
+    <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</p>
+
+    <label>Rol
+        <select th:field="*{rol}">
+            <option value="">Elegí un rol</option>
+            <option th:each="opcion : ${roles}" th:value="${opcion}" th:text="${opcion}">ADMIN</option>
+        </select>
+    </label>
+    <p class="error" th:if="${#fields.hasErrors('rol')}" th:errors="*{rol}">Error</p>
+
+    <button type="submit">Crear usuario</button>
+    <a th:href="@{/usuarios}">Cancelar</a>
+</form>
+</body>
+</html>

@@ -94,3 +94,9 @@ th {
 .form-salir {
     margin: 0;
 }
+
+.exito {
+    color: #1b5e20;
+    background: #e8f5e9;
+    padding: 8px;
+}

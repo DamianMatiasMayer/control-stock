@@ -43,4 +43,6 @@ public class Usuario {
     public String getPassword() { return password; }
     public Rol getRol() { return rol; }
     public boolean isActivo() { return activo; }
+
+    public void setActivo(boolean activo) { this.activo = activo; }
 }
