@@ -3,6 +3,7 @@
 <body>
 <header th:fragment="barra" class="barra">
     <a th:href="@{/stock}">Stock</a>
+    <a sec:authorize="hasRole('ADMIN')" th:href="@{/productos}">Productos</a>
     <a sec:authorize="hasRole('ADMIN')" th:href="@{/usuarios}">Usuarios</a>
     <span class="usuario-conectado">
         Conectado como <strong sec:authentication="name">usuario</strong>

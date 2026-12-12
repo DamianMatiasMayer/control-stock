@@ -100,3 +100,14 @@ th {
     background: #e8f5e9;
     padding: 8px;
 }
+
+/* Mensajes de error */
+.error {
+    color: #b71c1c;
+}
+
+/* Dentro de un formulario, el error va al lado del campo y no corta el renglón */
+form .error {
+    display: inline;
+    margin: 0 12px 0 4px;
+}

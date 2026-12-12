@@ -15,7 +15,7 @@ public class SeguridadConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/css/**", "/js/**").permitAll()
-                .requestMatchers("/usuarios/**", "/h2-console/**").hasRole("ADMIN")
+                .requestMatchers("/usuarios/**", "/productos/**", "/h2-console/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
             .formLogin(form -> form
                 .loginPage("/login")

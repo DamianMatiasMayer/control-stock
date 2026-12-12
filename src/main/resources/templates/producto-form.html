@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <title th:text="${productoId == null} ? 'Nuevo producto - Control de Stock' : 'Editar producto - Control de Stock'">Producto</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}" />
+</head>
+
+<body>
+    <div th:replace="~{fragmentos :: barra}"></div>
+    <h1 th:text="${productoId == null} ? 'Nuevo producto' : 'Editar producto'">Nuevo producto</h1>
+    <form th:action="${productoId == null} ? @{/productos} : @{/productos/{id}(id=${productoId})}"
+          th:object="${productoForm}" method="post">
+        <label>Código
+            <input type="text" th:field="*{codigo}" th:readonly="${productoId != null}" />
+        </label>
+        <p class="error" th:if="${#fields.hasErrors('codigo')}" th:errors="*{codigo}">Error</p>
+
+        <label>Nombre
+            <input type="text" th:field="*{nombre}" />
+        </label>
+        <p class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</p>
+
+        <label>Categoría
+            <select th:field="*{categoriaId}">
+                <option value="">Elegí una categoría</option>
+                <option th:each="categoria : ${categorias}" th:value="${categoria.id}" th:text="${categoria.nombre}">Almacén</option>
+            </select>
+        </label>
+        <p class="error" th:if="${#fields.hasErrors('categoriaId')}" th:errors="*{categoriaId}">Error</p>
+
+        <button type="submit" th:text="${productoId == null} ? 'Crear producto' : 'Guardar cambios'">Crear producto</button>
+        <a th:href="@{/productos}">Cancelar</a>
+    </form>
+</body>
+
+</html>

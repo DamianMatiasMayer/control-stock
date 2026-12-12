@@ -16,7 +16,7 @@ public class Producto {
     private Long id;
 
     @Column(nullable = false, unique = true, length = 20)
-    private String codigo;
+    private String codigo; //no tiene setter: el codigo identifica al producto y no se cambia
 
     @Column(nullable = false, length = 100)
     private String nombre;
@@ -44,10 +44,6 @@ public class Producto {
 
     public String getCodigo() {
         return codigo;
-    }
-
-    public void setCodigo(String codigo) {
-        this.codigo = codigo;
     }
 
     public String getNombre() {

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Productos - Control de Stock</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}" />
+</head>
+
+<body>
+    <div th:replace="~{fragmentos :: barra}"></div>
+    <h1>Productos</h1>
+
+    <p th:if="${mensaje}" class="exito" th:text="${mensaje}">Producto creado</p>
+    <p th:if="${error}" class="error" th:text="${error}">No se pudo</p>
+    <a th:href="@{/productos/nuevo}">Nuevo producto</a>
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="producto : ${productos}">
+                <td th:text="${producto.codigo}">ALM-001</td>
+                <td th:text="${producto.nombre}">Yerba 1 kg</td>
+                <td th:text="${producto.categoria.nombre}">Almacén</td>
+                <td th:text="${producto.activo} ? 'Activo' : 'Inactivo'">Activo</td>
+                <td><a th:href="@{/productos/{id}/editar(id=${producto.id})}">Editar</a></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+
+</html>
