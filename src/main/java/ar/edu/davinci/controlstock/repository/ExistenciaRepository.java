@@ -11,7 +11,8 @@ import ar.edu.davinci.controlstock.entity.Existencia;
 public interface ExistenciaRepository extends JpaRepository<Existencia, Long> {
 
     @Query("SELECT e FROM Existencia e"
-            + " WHERE (:depositoId IS NULL OR e.deposito.id = :depositoId)"
+            + " WHERE e.producto.activo = true"
+            + " AND (:depositoId IS NULL OR e.deposito.id = :depositoId)"
             + " AND (:texto IS NULL"
             + "      OR LOWER(e.producto.nombre) LIKE LOWER(CONCAT('%', :texto, '%'))"
             + "      OR LOWER(e.producto.codigo) LIKE LOWER(CONCAT('%', :texto, '%')))"
@@ -22,4 +23,6 @@ public interface ExistenciaRepository extends JpaRepository<Existencia, Long> {
                             @Param("texto") String texto,
                             @Param("soloStockBajo") boolean soloStockBajo,
                             Pageable pageable);
+
+    boolean existsByProductoIdAndCantidadGreaterThan(Long productoId, int cantidad);
 }

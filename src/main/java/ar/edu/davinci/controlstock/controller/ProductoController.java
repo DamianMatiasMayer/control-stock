@@ -13,6 +13,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ar.edu.davinci.controlstock.dto.ProductoForm;
 import ar.edu.davinci.controlstock.entity.Producto;
 import ar.edu.davinci.controlstock.service.CodigoRepetidoException;
+import ar.edu.davinci.controlstock.service.OperacionNoPermitidaException;
 import ar.edu.davinci.controlstock.service.ProductoService;
 import jakarta.validation.Valid;
 
@@ -85,6 +86,21 @@ public class ProductoController {
         }
         Producto producto = productoService.editarProducto(id, form.getNombre(), form.getCategoriaId());
         redirect.addFlashAttribute("mensaje", "Producto " + producto.getCodigo() + " actualizado");
+        return "redirect:/productos";
+    }
+
+    @PostMapping("/{id}/estado")
+    public String cambiarEstado(@PathVariable Long id, RedirectAttributes redirect) {
+        try {
+            Producto producto = productoService.cambiarEstado(id);
+            if (producto.isActivo()) {
+                redirect.addFlashAttribute("mensaje", "Producto " + producto.getCodigo() + " activado");
+            } else {
+                redirect.addFlashAttribute("mensaje", "Producto " + producto.getCodigo() + " dado de baja");
+            }
+        } catch (OperacionNoPermitidaException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/productos";
     }
 }

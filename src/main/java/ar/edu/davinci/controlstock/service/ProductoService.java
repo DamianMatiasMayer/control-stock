@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ar.edu.davinci.controlstock.entity.Categoria;
 import ar.edu.davinci.controlstock.entity.Producto;
 import ar.edu.davinci.controlstock.repository.CategoriaRepository;
+import ar.edu.davinci.controlstock.repository.ExistenciaRepository;
 import ar.edu.davinci.controlstock.repository.ProductoRepository;
 
 @Service
@@ -15,10 +16,14 @@ public class ProductoService {
 
     private final ProductoRepository productoRepository;
     private final CategoriaRepository categoriaRepository;
+    private final ExistenciaRepository existenciaRepository;
 
-    public ProductoService(ProductoRepository productoRepository, CategoriaRepository categoriaRepository) {
+    public ProductoService(ProductoRepository productoRepository,
+                           CategoriaRepository categoriaRepository,
+                           ExistenciaRepository existenciaRepository) {
         this.productoRepository = productoRepository;
         this.categoriaRepository = categoriaRepository;
+        this.existenciaRepository = existenciaRepository;
     }
 
     public List<Producto> listarProductos() {
@@ -53,6 +58,18 @@ public class ProductoService {
         Producto producto = buscarProducto(id);
         producto.setNombre(nombre.trim());
         producto.setCategoria(buscarCategoria(categoriaId));
+        return productoRepository.save(producto);
+    }
+
+    @Transactional
+    public Producto cambiarEstado(Long id) {
+        Producto producto = buscarProducto(id);
+        // RN4: no se puede dar de baja un producto que todavía tiene stock en algún depósito
+        if (producto.isActivo() && existenciaRepository.existsByProductoIdAndCantidadGreaterThan(id, 0)) {
+            throw new OperacionNoPermitidaException("No se puede dar de baja " + producto.getCodigo()
+                    + ": todavía tiene stock en algún depósito");
+        }
+        producto.setActivo(!producto.isActivo());
         return productoRepository.save(producto);
     }
 
