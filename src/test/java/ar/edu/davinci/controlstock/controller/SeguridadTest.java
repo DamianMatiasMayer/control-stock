@@ -86,6 +86,22 @@ class SeguridadTest {
     }
 
     @Test
+    @WithMockUser(username = "operador", roles = "OPERADOR")
+    void operador_noPuedeEntrarAProductos() throws Exception {
+        mockMvc.perform(get("/productos"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void admin_puedeEntrarAProductos() throws Exception {
+        mockMvc.perform(get("/productos"))
+                .andExpect(status().isOk());
+    }
+
+
+
+    @Test
     @WithMockUser(username = "admin", roles = "ADMIN")
     void admin_puedeEntrarAUsuarios() throws Exception {
         mockMvc.perform(get("/usuarios"))
