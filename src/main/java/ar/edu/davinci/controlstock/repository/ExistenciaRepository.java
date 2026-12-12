@@ -1,5 +1,7 @@
 package ar.edu.davinci.controlstock.repository;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -25,4 +27,8 @@ public interface ExistenciaRepository extends JpaRepository<Existencia, Long> {
                             Pageable pageable);
 
     boolean existsByProductoIdAndCantidadGreaterThan(Long productoId, int cantidad);
+
+    List<Existencia> findByProductoIdOrderByDepositoNombreAsc(Long productoId);
+
+    boolean existsByProductoIdAndDepositoId(Long productoId, Long depositoId);
 }

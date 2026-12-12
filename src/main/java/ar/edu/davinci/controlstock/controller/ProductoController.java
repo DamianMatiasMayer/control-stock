@@ -10,7 +10,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import ar.edu.davinci.controlstock.dto.AsignacionForm;
 import ar.edu.davinci.controlstock.dto.ProductoForm;
+import ar.edu.davinci.controlstock.entity.Existencia;
 import ar.edu.davinci.controlstock.entity.Producto;
 import ar.edu.davinci.controlstock.service.CodigoRepetidoException;
 import ar.edu.davinci.controlstock.service.OperacionNoPermitidaException;
@@ -102,5 +104,39 @@ public class ProductoController {
             redirect.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/productos";
+    }
+
+    @GetMapping("/{id}/depositos")
+    public String verDepositos(@PathVariable Long id, Model model) {
+        model.addAttribute("asignacionForm", new AsignacionForm());
+        prepararPantallaDepositos(id, model);
+        return "producto-depositos";
+    }
+
+    @PostMapping("/{id}/depositos")
+    public String asignarDeposito(@PathVariable Long id,
+            @Valid @ModelAttribute("asignacionForm") AsignacionForm form,
+            BindingResult resultado,
+            Model model,
+            RedirectAttributes redirect) {
+        if (resultado.hasErrors()) {
+            prepararPantallaDepositos(id, model);
+            return "producto-depositos";
+        }
+        try {
+            Existencia existencia = productoService.asignarDeposito(id, form.getDepositoId(), form.getStockMinimo());
+            redirect.addFlashAttribute("mensaje", "Asignado a " + existencia.getDeposito().getNombre());
+        } catch (OperacionNoPermitidaException e) {
+            resultado.rejectValue("depositoId", "noPermitido", e.getMessage());
+            prepararPantallaDepositos(id, model);
+            return "producto-depositos";
+        }
+        return "redirect:/productos/" + id + "/depositos";
+    }
+
+    private void prepararPantallaDepositos(Long id, Model model) {
+        model.addAttribute("producto", productoService.buscarProducto(id));
+        model.addAttribute("existencias", productoService.listarExistenciasDelProducto(id));
+        model.addAttribute("depositos", productoService.listarDepositos());
     }
 }

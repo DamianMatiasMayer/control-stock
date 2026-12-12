@@ -32,6 +32,7 @@
                 <td th:text="${producto.activo} ? 'Activo' : 'Inactivo'">Activo</td>
                 <td>
                     <a th:href="@{/productos/{id}/editar(id=${producto.id})}">Editar</a>
+                    <a th:href="@{/productos/{id}/depositos(id=${producto.id})}">Depósitos</a>
                     <form th:action="@{/productos/{id}/estado(id=${producto.id})}" method="post" class="form-en-linea">
                         <button type="submit" th:text="${producto.activo} ? 'Dar de baja' : 'Activar'">Dar de baja</button>
                     </form>

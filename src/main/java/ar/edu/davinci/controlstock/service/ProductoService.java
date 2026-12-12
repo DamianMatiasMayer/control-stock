@@ -6,8 +6,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ar.edu.davinci.controlstock.entity.Categoria;
+import ar.edu.davinci.controlstock.entity.Deposito;
+import ar.edu.davinci.controlstock.entity.Existencia;
 import ar.edu.davinci.controlstock.entity.Producto;
 import ar.edu.davinci.controlstock.repository.CategoriaRepository;
+import ar.edu.davinci.controlstock.repository.DepositoRepository;
 import ar.edu.davinci.controlstock.repository.ExistenciaRepository;
 import ar.edu.davinci.controlstock.repository.ProductoRepository;
 
@@ -17,13 +20,16 @@ public class ProductoService {
     private final ProductoRepository productoRepository;
     private final CategoriaRepository categoriaRepository;
     private final ExistenciaRepository existenciaRepository;
+    private final DepositoRepository depositoRepository;
 
     public ProductoService(ProductoRepository productoRepository,
                            CategoriaRepository categoriaRepository,
-                           ExistenciaRepository existenciaRepository) {
+                           ExistenciaRepository existenciaRepository,
+                           DepositoRepository depositoRepository) {
         this.productoRepository = productoRepository;
         this.categoriaRepository = categoriaRepository;
         this.existenciaRepository = existenciaRepository;
+        this.depositoRepository = depositoRepository;
     }
 
     public List<Producto> listarProductos() {
@@ -71,6 +77,32 @@ public class ProductoService {
         }
         producto.setActivo(!producto.isActivo());
         return productoRepository.save(producto);
+    }
+
+    public List<Existencia> listarExistenciasDelProducto(Long productoId) {
+        return existenciaRepository.findByProductoIdOrderByDepositoNombreAsc(productoId);
+    }
+
+    public List<Deposito> listarDepositos() {
+        return depositoRepository.findAllByOrderByNombreAsc();
+    }
+
+    @Transactional
+    public Existencia asignarDeposito(Long productoId, Long depositoId, int stockMinimo) {
+        Producto producto = buscarProducto(productoId);
+        if (!producto.isActivo()) {
+            throw new OperacionNoPermitidaException("No se puede asignar un producto dado de baja");
+        }
+        Deposito deposito = depositoRepository.findById(depositoId).orElse(null);
+        if (deposito == null || !deposito.isActivo()) {
+            throw new OperacionNoPermitidaException("El depósito elegido no está disponible");
+        }
+        if (existenciaRepository.existsByProductoIdAndDepositoId(productoId, depositoId)) {
+            throw new OperacionNoPermitidaException("El producto ya está asignado a " + deposito.getNombre());
+        }
+        // El producto empieza sin stock en ese depósito: la mercadería entra después con un ingreso
+        Existencia existencia = new Existencia(producto, deposito, 0, stockMinimo);
+        return existenciaRepository.save(existencia);
     }
 
     private Categoria buscarCategoria(Long categoriaId) {

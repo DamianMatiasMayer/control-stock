@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Depósitos del producto - Control de Stock</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}" />
+</head>
+
+<body>
+    <div th:replace="~{fragmentos :: barra}"></div>
+    <h1 th:text="'Depósitos de ' + ${producto.codigo} + ' - ' + ${producto.nombre}">Depósitos de ALM-001 - Yerba 1 kg</h1>
+
+    <p th:if="${mensaje}" class="exito" th:text="${mensaje}">Asignado</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Depósito</th>
+                <th>Cantidad</th>
+                <th>Stock mínimo</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="existencia : ${existencias}">
+                <td th:text="${existencia.deposito.nombre}">Central</td>
+                <td th:text="${existencia.cantidad}">20</td>
+                <td th:text="${existencia.stockMinimo}">5</td>
+            </tr>
+            <tr th:if="${existencias.isEmpty()}">
+                <td colspan="3">Todavía no está asignado a ningún depósito.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Asignar a un depósito</h2>
+    <p th:unless="${producto.activo}" class="error">El producto está dado de baja: activalo para poder asignarlo.</p>
+    <form th:if="${producto.activo}" th:action="@{/productos/{id}/depositos(id=${producto.id})}"
+          th:object="${asignacionForm}" method="post">
+        <label>Depósito
+            <select th:field="*{depositoId}">
+                <option value="">Elegí un depósito</option>
+                <option th:each="deposito : ${depositos}" th:value="${deposito.id}" th:text="${deposito.nombre}">Central</option>
+            </select>
+        </label>
+        <p class="error" th:if="${#fields.hasErrors('depositoId')}" th:errors="*{depositoId}">Error</p>
+
+        <label>Stock mínimo
+            <input type="number" min="0" th:field="*{stockMinimo}" />
+        </label>
+        <p class="error" th:if="${#fields.hasErrors('stockMinimo')}" th:errors="*{stockMinimo}">Error</p>
+
+        <button type="submit">Asignar</button>
+    </form>
+
+    <p><a th:href="@{/productos}">Volver a productos</a></p>
+</body>
+
+</html>
