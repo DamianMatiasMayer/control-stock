@@ -35,3 +35,5 @@ build/
 
 ### Base de datos H2 local ###
 data/
+
+dist/
