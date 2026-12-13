@@ -3,10 +3,14 @@ package ar.edu.davinci.controlstock.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -222,4 +226,70 @@ class InventarioServiceTest {
         assertEquals(2, alerta.getStockAlMomento());
     }
 
+    @Test
+    void historial_filtraPorTipo() {
+        Existencia e = existenciaRepository.save(new Existencia(yerba, central, 20, 5));
+        inventarioService.registrarEgreso(e.getId(), 3, "Venta");
+        inventarioService.registrarIngreso(e.getId(), 10, "Compra a proveedor");
+
+        Page<MovimientoStock> ingresos = inventarioService.listarMovimientos(
+                null, TipoMovimiento.INGRESO, null, null, null, PageRequest.of(0, 10));
+
+        assertEquals(1, ingresos.getTotalElements());
+        assertEquals(TipoMovimiento.INGRESO, ingresos.getContent().get(0).getTipo());
+    }
+
+    @Test
+    void historial_filtraPorDeposito() {
+        Existencia enCentral = existenciaRepository.save(new Existencia(yerba, central, 20, 5));
+        Existencia enNorte = existenciaRepository.save(new Existencia(yerba, norte, 20, 5));
+        inventarioService.registrarEgreso(enCentral.getId(), 1, "Venta");
+        inventarioService.registrarEgreso(enNorte.getId(), 1, "Venta");
+        inventarioService.registrarEgreso(enNorte.getId(), 1, "Venta");
+
+        Page<MovimientoStock> deNorte = inventarioService.listarMovimientos(
+                norte.getId(), null, null, null, null, PageRequest.of(0, 10));
+
+        assertEquals(2, deNorte.getTotalElements());
+    }
+
+    @Test
+    void historial_muestraPrimeroLoMasNuevo() {
+        Existencia e = existenciaRepository.save(new Existencia(yerba, central, 20, 5));
+        inventarioService.registrarEgreso(e.getId(), 1, "Venta");
+        MovimientoStock ultimo = inventarioService.registrarIngreso(e.getId(), 5, "Compra a proveedor");
+
+        Page<MovimientoStock> todos = inventarioService.listarMovimientos(
+                null, null, null, null, null, PageRequest.of(0, 10));
+
+        assertEquals(ultimo.getId(), todos.getContent().get(0).getId());
+    }
+
+    @Test
+    void historial_hastaIncluyeTodoElDia() {
+        Existencia e = existenciaRepository.save(new Existencia(yerba, central, 20, 5));
+        inventarioService.registrarEgreso(e.getId(), 1, "Venta");
+        LocalDate hoy = LocalDate.now();
+
+        // "desde hoy hasta hoy" tiene que incluir lo que pasó hoy, a cualquier hora
+        Page<MovimientoStock> deHoy = inventarioService.listarMovimientos(
+                null, null, null, hoy, hoy, PageRequest.of(0, 10));
+
+        assertEquals(1, deHoy.getTotalElements());
+    }
+
+    @Test
+    void historial_conFechasQueNoIncluyenHoy_noDevuelveNada() {
+        Existencia e = existenciaRepository.save(new Existencia(yerba, central, 20, 5));
+        inventarioService.registrarEgreso(e.getId(), 1, "Venta");
+        LocalDate hoy = LocalDate.now();
+
+        Page<MovimientoStock> desdeManiana = inventarioService.listarMovimientos(
+                null, null, null, hoy.plusDays(1), null, PageRequest.of(0, 10));
+        Page<MovimientoStock> hastaAyer = inventarioService.listarMovimientos(
+                null, null, null, null, hoy.minusDays(1), PageRequest.of(0, 10));
+
+        assertEquals(0, desdeManiana.getTotalElements());
+        assertEquals(0, hastaAyer.getTotalElements());
+    }
 }
