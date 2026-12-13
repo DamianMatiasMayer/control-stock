@@ -16,6 +16,7 @@ import ar.edu.davinci.controlstock.entity.Deposito;
 import ar.edu.davinci.controlstock.entity.Existencia;
 import ar.edu.davinci.controlstock.entity.MovimientoStock;
 import ar.edu.davinci.controlstock.entity.Producto;
+import ar.edu.davinci.controlstock.entity.TipoMovimiento;
 import ar.edu.davinci.controlstock.repository.AlertaStockRepository;
 import ar.edu.davinci.controlstock.repository.CategoriaRepository;
 import ar.edu.davinci.controlstock.repository.DepositoRepository;
@@ -116,4 +117,48 @@ class InventarioServiceTest {
 
         assertEquals(10, existenciaRepository.findById(existencia.getId()).get().getCantidad());
     }
+
+    @Test
+    void ingreso_sumaLaCantidadYGuardaElMovimiento() {
+        Existencia e = existenciaRepository.save(new Existencia(yerba, central, 20, 5));
+
+        MovimientoStock m = inventarioService.registrarIngreso(e.getId(), 15, "Compra a proveedor");
+
+        assertEquals(35, existenciaRepository.findById(e.getId()).get().getCantidad());
+        assertEquals(TipoMovimiento.INGRESO, m.getTipo());
+        assertEquals(15, m.getCantidad());
+        assertEquals(1, movimientoStockRepository.count());
+    }
+
+    @Test
+    void ingresoConCantidadCero_seRechaza() {
+        Existencia e = existenciaRepository.save(new Existencia(yerba, central, 20, 5));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> inventarioService.registrarIngreso(e.getId(), 0, "Compra a proveedor"));
+        assertEquals(20, existenciaRepository.findById(e.getId()).get().getCantidad());
+        assertEquals(0, movimientoStockRepository.count());
+    }
+
+    @Test
+    void ingresoQueDejaElStockTodaviaBajo_noGeneraAlerta() {
+        Existencia e = existenciaRepository.save(new Existencia(yerba, norte, 0, 5));
+
+        inventarioService.registrarIngreso(e.getId(), 3, "Compra a proveedor");
+
+        assertEquals(3, existenciaRepository.findById(e.getId()).get().getCantidad());
+        assertEquals(0, alertaStockRepository.count());
+    }
+
+    @Test
+    void ingresoEnProductoDadoDeBaja_seRechaza() {
+        Existencia e = existenciaRepository.save(new Existencia(yerba, central, 0, 5));
+        yerba.setActivo(false);
+        productoRepository.save(yerba);
+
+        assertThrows(OperacionNoPermitidaException.class,
+                () -> inventarioService.registrarIngreso(e.getId(), 10, "Compra a proveedor"));
+        assertEquals(0, existenciaRepository.findById(e.getId()).get().getCantidad());
+    }
+
 }
