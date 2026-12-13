@@ -9,4 +9,8 @@ import ar.edu.davinci.controlstock.entity.Deposito;
 public interface DepositoRepository extends JpaRepository<Deposito, Long> {
 
     List<Deposito> findAllByOrderByNombreAsc();
+
+    Deposito findByNombreIgnoreCase(String nombre);
+
+    List<Deposito> findByActivoTrueOrderByNombreAsc();
 }

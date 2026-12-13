@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <title th:text="${depositoId == null} ? 'Nuevo depósito - Control de Stock' : 'Editar depósito - Control de Stock'">Depósito</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}" />
+</head>
+
+<body>
+    <div th:replace="~{fragmentos :: barra}"></div>
+    <h1 th:text="${depositoId == null} ? 'Nuevo depósito' : 'Editar depósito'">Nuevo depósito</h1>
+    <form th:action="${depositoId == null} ? @{/depositos} : @{/depositos/{id}(id=${depositoId})}"
+          th:object="${depositoForm}" method="post">
+        <label>Nombre
+            <input type="text" th:field="*{nombre}" />
+        </label>
+        <p class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</p>
+
+        <label>Dirección
+            <input type="text" th:field="*{direccion}" />
+        </label>
+        <p class="error" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}">Error</p>
+
+        <button type="submit" th:text="${depositoId == null} ? 'Crear depósito' : 'Guardar cambios'">Crear depósito</button>
+        <a th:href="@{/depositos}">Cancelar</a>
+    </form>
+</body>
+
+</html>

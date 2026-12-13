@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Depósitos - Control de Stock</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}" />
+</head>
+
+<body>
+    <div th:replace="~{fragmentos :: barra}"></div>
+    <h1>Depósitos</h1>
+
+    <p th:if="${mensaje}" class="exito" th:text="${mensaje}">Depósito creado</p>
+    <p th:if="${error}" class="error" th:text="${error}">No se pudo</p>
+    <a th:href="@{/depositos/nuevo}">Nuevo depósito</a>
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Dirección</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="deposito : ${depositos}">
+                <td th:text="${deposito.nombre}">Central</td>
+                <td th:text="${deposito.direccion != null} ? ${deposito.direccion} : '-'">Av. Siempreviva 123</td>
+                <td th:text="${deposito.activo} ? 'Activo' : 'Inactivo'">Activo</td>
+                <td>
+                    <a th:href="@{/depositos/{id}/editar(id=${deposito.id})}">Editar</a>
+                    <form th:action="@{/depositos/{id}/estado(id=${deposito.id})}" method="post" class="form-en-linea">
+                        <button type="submit" th:text="${deposito.activo} ? 'Dar de baja' : 'Activar'">Dar de baja</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+
+</html>

@@ -84,9 +84,9 @@ public class ProductoService {
     }
 
     public List<Deposito> listarDepositos() {
-        return depositoRepository.findAllByOrderByNombreAsc();
+        return depositoRepository.findByActivoTrueOrderByNombreAsc();
     }
-
+    
     @Transactional
     public Existencia asignarDeposito(Long productoId, Long depositoId, int stockMinimo) {
         Producto producto = buscarProducto(productoId);

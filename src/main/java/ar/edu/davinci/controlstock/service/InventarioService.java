@@ -54,7 +54,7 @@ public class InventarioService {
     }
 
     public List<Deposito> listarDepositos() {
-        return depositoRepository.findAllByOrderByNombreAsc();
+        return depositoRepository.findByActivoTrueOrderByNombreAsc();
     }
 
     public Existencia buscarExistencia(Long existenciaId) {

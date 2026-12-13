@@ -14,6 +14,7 @@ public interface ExistenciaRepository extends JpaRepository<Existencia, Long> {
 
     @Query("SELECT e FROM Existencia e"
             + " WHERE e.producto.activo = true"
+            + " AND e.deposito.activo = true"
             + " AND (:depositoId IS NULL OR e.deposito.id = :depositoId)"
             + " AND (:texto IS NULL"
             + "      OR LOWER(e.producto.nombre) LIKE LOWER(CONCAT('%', :texto, '%'))"
@@ -31,4 +32,6 @@ public interface ExistenciaRepository extends JpaRepository<Existencia, Long> {
     List<Existencia> findByProductoIdOrderByDepositoNombreAsc(Long productoId);
 
     boolean existsByProductoIdAndDepositoId(Long productoId, Long depositoId);
+
+    boolean existsByDepositoIdAndCantidadGreaterThan(Long depositoId, int cantidad);
 }
