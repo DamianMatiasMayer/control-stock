@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Alertas de stock bajo</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+    <h1>Alertas de stock bajo</h1>
+
+    <div th:replace="~{fragmentos :: barra}"></div>
+
+    <p th:if="${mensaje}" class="exito" th:text="${mensaje}">Alerta atendida</p>
+    <p th:if="${error}" class="error" th:text="${error}">No se pudo</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Producto</th>
+                <th>Depósito</th>
+                <th>Stock al momento</th>
+                <th>Stock actual</th>
+                <th>Mínimo</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="alerta : ${alertas}">
+                <td th:text="${#temporals.format(alerta.fecha, 'dd/MM/yyyy HH:mm')}">13/12/2026 10:30</td>
+                <td th:text="${alerta.existencia.producto.nombre}">Yerba 1 kg</td>
+                <td th:text="${alerta.existencia.deposito.nombre}">Sucursal Norte</td>
+                <td th:text="${alerta.stockAlMomento}">3</td>
+                <td th:text="${alerta.existencia.cantidad}">3</td>
+                <td th:text="${alerta.existencia.stockMinimo}">3</td>
+                <td>
+                    <a th:href="@{/ingresos/nuevo(existenciaId=${alerta.existencia.id})}">Registrar ingreso</a>
+                    <form th:action="@{/alertas/{id}/atender(id=${alerta.id})}" method="post" class="form-en-linea">
+                        <button type="submit">Marcar como atendida</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${alertas.isEmpty()}">
+                <td colspan="7">No hay alertas pendientes.</td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>
