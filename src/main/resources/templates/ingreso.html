@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registrar ingreso</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+    <h1>Registrar ingreso</h1>
+
+    <div th:replace="~{fragmentos :: barra}"></div>
+
+    <p>
+        <strong th:text="${existencia.producto.nombre}">Yerba 1 kg</strong>
+        en <strong th:text="${existencia.deposito.nombre}">Central</strong>.
+        Disponible: <span th:text="${existencia.cantidad}">20</span>
+        (mínimo: <span th:text="${existencia.stockMinimo}">5</span>)
+    </p>
+
+    <p class="mensaje-error" th:if="${error}" th:text="${error}">El producto está dado de baja</p>
+
+    <form th:action="@{/ingresos}" th:object="${ingresoForm}" method="post">
+        <input type="hidden" th:field="*{existenciaId}">
+
+        <div class="campo">
+            <label for="cantidad">Cantidad</label>
+            <input type="number" id="cantidad" th:field="*{cantidad}" min="1">
+            <span class="error-campo" th:if="${#fields.hasErrors('cantidad')}" th:errors="*{cantidad}">Error</span>
+        </div>
+
+        <div class="campo">
+            <label for="motivo">Motivo</label>
+            <select id="motivo" th:field="*{motivo}">
+                <option value="">Elegí un motivo</option>
+                <option th:each="opcion : ${motivos}"
+                        th:value="${opcion}"
+                        th:text="${opcion.descripcion}">Compra a proveedor</option>
+            </select>
+            <span class="error-campo" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}">Error</span>
+        </div>
+
+        <button type="submit">Registrar ingreso</button>
+        <a th:href="@{/stock}">Cancelar</a>
+    </form>
+</body>
+</html>

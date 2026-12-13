@@ -105,6 +105,31 @@ public class InventarioService {
         return movimiento;
     }
 
+    @Transactional
+    public MovimientoStock registrarIngreso(Long existenciaId, int cantidad, String motivo) {
+        // RN3: la cantidad debe ser mayor a 0
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad debe ser mayor a 0");
+        }
+
+        Existencia existencia = buscarExistencia(existenciaId);
+
+        // No se carga mercadería en un producto o depósito dado de baja
+        if (!existencia.getProducto().isActivo() || !existencia.getDeposito().isActivo()) {
+            throw new OperacionNoPermitidaException("El producto o el depósito está dado de baja");
+        }
+
+        existencia.setCantidad(existencia.getCantidad() + cantidad);
+        existenciaRepository.save(existencia);
+
+        MovimientoStock movimiento = new MovimientoStock(existencia, TipoMovimiento.INGRESO, cantidad, motivo);
+        movimientoStockRepository.save(movimiento);
+
+        notificarObservadores(movimiento);
+
+        return movimiento;
+    }
+
     private void notificarObservadores(MovimientoStock movimiento) {
         for (ObservadorStock observador : observadores) {
             observador.actualizar(movimiento);

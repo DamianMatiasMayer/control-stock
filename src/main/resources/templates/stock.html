@@ -55,6 +55,7 @@
                 <td th:text="${existencia.cantidad}">20</td>
                 <td th:text="${existencia.stockMinimo}">5</td>
                 <td>
+                    <a th:href="@{/ingresos/nuevo(existenciaId=${existencia.id})}">Registrar ingreso</a>
                     <a th:href="@{/egresos/nuevo(existenciaId=${existencia.id})}">Registrar egreso</a>
                 </td>
             </tr>
