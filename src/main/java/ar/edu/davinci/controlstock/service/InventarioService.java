@@ -1,5 +1,7 @@
 package ar.edu.davinci.controlstock.service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -77,6 +79,24 @@ public class InventarioService {
             }
         }
         return destinos;
+    }
+
+    public Page<MovimientoStock> listarMovimientos(Long depositoId, TipoMovimiento tipo, String texto,
+                                                   LocalDate desde, LocalDate hasta, Pageable pageable) {
+        // Un texto vacío equivale a no filtrar por texto
+        if (texto != null && texto.isBlank()) {
+            texto = null;
+        }
+        // Las fechas se eligen por día: "desde" arranca a las 00:00 y "hasta" incluye todo ese día
+        LocalDateTime desdeHora = null;
+        if (desde != null) {
+            desdeHora = desde.atStartOfDay();
+        }
+        LocalDateTime hastaHora = null;
+        if (hasta != null) {
+            hastaHora = hasta.plusDays(1).atStartOfDay();
+        }
+        return movimientoStockRepository.buscar(depositoId, tipo, texto, desdeHora, hastaHora, pageable);
     }
 
     public MovimientoStock buscarMovimiento(Long movimientoId) {

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Historial de movimientos</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+    <h1>Historial de movimientos</h1>
+
+    <div th:replace="~{fragmentos :: barra}"></div>
+
+    <form class="filtros" th:action="@{/historial}" method="get">
+        <label for="depositoId">Depósito</label>
+        <select id="depositoId" name="depositoId">
+            <option value="">Todos</option>
+            <option th:each="deposito : ${depositos}"
+                    th:value="${deposito.id}"
+                    th:text="${deposito.nombre}"
+                    th:selected="${deposito.id == depositoId}">Central</option>
+        </select>
+
+        <label for="tipo">Tipo</label>
+        <select id="tipo" name="tipo">
+            <option value="">Todos</option>
+            <option th:each="opcion : ${tipos}"
+                    th:value="${opcion}"
+                    th:text="${opcion}"
+                    th:selected="${opcion == tipo}">INGRESO</option>
+        </select>
+
+        <label for="texto">Producto</label>
+        <input type="text" id="texto" name="texto" th:value="${texto}" placeholder="Código o nombre">
+
+        <label for="desde">Desde</label>
+        <input type="date" id="desde" name="desde" th:value="${desde}">
+
+        <label for="hasta">Hasta</label>
+        <input type="date" id="hasta" name="hasta" th:value="${hasta}">
+
+        <button type="submit">Filtrar</button>
+        <a th:href="@{/historial}">Limpiar</a>
+    </form>
+
+    <p class="mensaje-error" th:if="${error}" th:text="${error}">Fechas inválidas</p>
+
+    <table th:if="${pagina != null}">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Código</th>
+                <th>Producto</th>
+                <th>Depósito</th>
+                <th>Cantidad</th>
+                <th>Motivo</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="movimiento : ${pagina.content}">
+                <td th:text="${#temporals.format(movimiento.fecha, 'dd/MM/yyyy HH:mm')}">13/12/2026 10:30</td>
+                <td th:text="${movimiento.tipo}">EGRESO</td>
+                <td th:text="${movimiento.existencia.producto.codigo}">ALM-001</td>
+                <td th:text="${movimiento.existencia.producto.nombre}">Yerba 1 kg</td>
+                <td th:text="${movimiento.existencia.deposito.nombre}">Central</td>
+                <td th:text="${movimiento.cantidad}">5</td>
+                <td th:text="${movimiento.motivo}">Venta</td>
+                <td><a th:href="@{/movimientos/{id}(id=${movimiento.id})}">Ver</a></td>
+            </tr>
+            <tr th:if="${pagina.empty}">
+                <td colspan="8">No hay movimientos que coincidan con el filtro.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p class="paginacion" th:if="${pagina != null and pagina.totalPages > 1}">
+        <a th:if="${pagina.hasPrevious()}"
+           th:href="@{/historial(depositoId=${depositoId}, tipo=${tipo}, texto=${texto}, desde=${desde}, hasta=${hasta}, page=${pagina.number - 1})}">« Anterior</a>
+        <span th:text="|Página ${pagina.number + 1} de ${pagina.totalPages}|">Página 1 de 3</span>
+        <a th:if="${pagina.hasNext()}"
+           th:href="@{/historial(depositoId=${depositoId}, tipo=${tipo}, texto=${texto}, desde=${desde}, hasta=${hasta}, page=${pagina.number + 1})}">Siguiente »</a>
+    </p>
+
+    <p class="referencia" th:if="${pagina != null}" th:text="|Movimientos encontrados: ${pagina.totalElements}|">Movimientos encontrados: 12</p>
+</body>
+</html>
