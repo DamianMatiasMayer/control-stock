@@ -23,9 +23,9 @@ public interface ExistenciaRepository extends JpaRepository<Existencia, Long> {
             + " ORDER BY CASE WHEN e.cantidad <= e.stockMinimo THEN 0 ELSE 1 END,"
             + "          e.deposito.nombre, e.producto.nombre")
     Page<Existencia> buscar(@Param("depositoId") Long depositoId,
-                            @Param("texto") String texto,
-                            @Param("soloStockBajo") boolean soloStockBajo,
-                            Pageable pageable);
+            @Param("texto") String texto,
+            @Param("soloStockBajo") boolean soloStockBajo,
+            Pageable pageable);
 
     boolean existsByProductoIdAndCantidadGreaterThan(Long productoId, int cantidad);
 
@@ -34,4 +34,6 @@ public interface ExistenciaRepository extends JpaRepository<Existencia, Long> {
     boolean existsByProductoIdAndDepositoId(Long productoId, Long depositoId);
 
     boolean existsByDepositoIdAndCantidadGreaterThan(Long depositoId, int cantidad);
+
+    Existencia findByProductoIdAndDepositoId(Long productoId, Long depositoId);
 }

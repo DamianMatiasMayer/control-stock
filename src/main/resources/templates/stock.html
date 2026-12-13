@@ -57,6 +57,7 @@
                 <td>
                     <a th:href="@{/ingresos/nuevo(existenciaId=${existencia.id})}">Registrar ingreso</a>
                     <a th:href="@{/egresos/nuevo(existenciaId=${existencia.id})}">Registrar egreso</a>
+                    <a th:href="@{/transferencias/nueva(existenciaId=${existencia.id})}">Transferir</a>
                 </td>
             </tr>
             <tr th:if="${pagina.empty}">

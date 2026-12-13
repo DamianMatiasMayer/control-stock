@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Transferir entre depósitos</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+    <h1>Transferir entre depósitos</h1>
+
+    <div th:replace="~{fragmentos :: barra}"></div>
+
+    <p>
+        <strong th:text="${existencia.producto.nombre}">Yerba 1 kg</strong>
+        desde <strong th:text="${existencia.deposito.nombre}">Central</strong>.
+        Disponible: <span th:text="${existencia.cantidad}">20</span>
+    </p>
+
+    <p class="mensaje-error" th:if="${error}" th:text="${error}">Stock insuficiente</p>
+
+    <p class="mensaje-error" th:if="${destinos.isEmpty()}">
+        Este producto no está asignado a otro depósito. Un administrador tiene que asignarlo antes de poder transferir.
+    </p>
+
+    <form th:unless="${destinos.isEmpty()}" th:action="@{/transferencias}" th:object="${transferenciaForm}" method="post">
+        <input type="hidden" th:field="*{existenciaId}">
+
+        <div class="campo">
+            <label for="depositoDestinoId">Depósito de destino</label>
+            <select id="depositoDestinoId" th:field="*{depositoDestinoId}">
+                <option value="">Elegí un depósito</option>
+                <option th:each="destino : ${destinos}"
+                        th:value="${destino.deposito.id}"
+                        th:text="|${destino.deposito.nombre} (tiene ${destino.cantidad})|">Sucursal Norte (tiene 6)</option>
+            </select>
+            <span class="error-campo" th:if="${#fields.hasErrors('depositoDestinoId')}" th:errors="*{depositoDestinoId}">Error</span>
+        </div>
+
+        <div class="campo">
+            <label for="cantidad">Cantidad</label>
+            <input type="number" id="cantidad" th:field="*{cantidad}" min="1">
+            <span class="error-campo" th:if="${#fields.hasErrors('cantidad')}" th:errors="*{cantidad}">Error</span>
+        </div>
+
+        <button type="submit">Transferir</button>
+        <a th:href="@{/stock}">Cancelar</a>
+    </form>
+
+    <p th:if="${destinos.isEmpty()}"><a th:href="@{/stock}">Volver al stock</a></p>
+</body>
+</html>

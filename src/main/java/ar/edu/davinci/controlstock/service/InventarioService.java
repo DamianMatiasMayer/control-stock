@@ -1,5 +1,6 @@
 package ar.edu.davinci.controlstock.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -65,6 +66,19 @@ public class InventarioService {
         return existencia;
     }
 
+    // Los depósitos a los que se puede transferir: los otros donde está asignado el producto, si están activos
+    public List<Existencia> listarDestinosDeTransferencia(Long existenciaId) {
+        Existencia origen = buscarExistencia(existenciaId);
+        List<Existencia> todas = existenciaRepository.findByProductoIdOrderByDepositoNombreAsc(origen.getProducto().getId());
+        List<Existencia> destinos = new ArrayList<>();
+        for (Existencia existencia : todas) {
+            if (!existencia.getId().equals(origen.getId()) && existencia.getDeposito().isActivo()) {
+                destinos.add(existencia);
+            }
+        }
+        return destinos;
+    }
+
     public MovimientoStock buscarMovimiento(Long movimientoId) {
         MovimientoStock movimiento = movimientoStockRepository.findById(movimientoId).orElse(null);
         if (movimiento == null) {
@@ -128,6 +142,50 @@ public class InventarioService {
         notificarObservadores(movimiento);
 
         return movimiento;
+    }
+
+    @Transactional
+    public MovimientoStock registrarTransferencia(Long origenId, Long depositoDestinoId, int cantidad) {
+        // RN3: la cantidad debe ser mayor a 0
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad debe ser mayor a 0");
+        }
+
+        Existencia origen = buscarExistencia(origenId);
+
+        if (origen.getDeposito().getId().equals(depositoDestinoId)) {
+            throw new OperacionNoPermitidaException("El depósito de destino tiene que ser distinto del de origen");
+        }
+
+        // El producto tiene que estar asignado al depósito de destino
+        Existencia destino = existenciaRepository.findByProductoIdAndDepositoId(
+                origen.getProducto().getId(), depositoDestinoId);
+        if (destino == null || !destino.getDeposito().isActivo()) {
+            throw new OperacionNoPermitidaException("El producto no está asignado a ese depósito");
+        }
+
+        // RN1: no se puede sacar del origen más de lo que hay
+        if (cantidad > origen.getCantidad()) {
+            throw new StockInsuficienteException(origen.getDeposito().getNombre(), origen.getCantidad(), cantidad);
+        }
+
+        // Una transferencia son dos movimientos: sale del origen y entra al destino
+        origen.setCantidad(origen.getCantidad() - cantidad);
+        destino.setCantidad(destino.getCantidad() + cantidad);
+        existenciaRepository.save(origen);
+        existenciaRepository.save(destino);
+
+        MovimientoStock salida = new MovimientoStock(origen, TipoMovimiento.EGRESO, cantidad,
+                "Transferencia a " + destino.getDeposito().getNombre());
+        MovimientoStock entrada = new MovimientoStock(destino, TipoMovimiento.INGRESO, cantidad,
+                "Transferencia desde " + origen.getDeposito().getNombre());
+        movimientoStockRepository.save(salida);
+        movimientoStockRepository.save(entrada);
+
+        notificarObservadores(salida);
+        notificarObservadores(entrada);
+
+        return salida;
     }
 
     private void notificarObservadores(MovimientoStock movimiento) {
