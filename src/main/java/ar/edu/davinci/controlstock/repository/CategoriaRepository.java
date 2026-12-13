@@ -9,4 +9,6 @@ import ar.edu.davinci.controlstock.entity.Categoria;
 public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
 
     List<Categoria> findAllByOrderByNombreAsc();
+
+    Categoria findByNombreIgnoreCase(String nombre);
 }

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Categorías - Control de Stock</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}" />
+</head>
+
+<body>
+    <div th:replace="~{fragmentos :: barra}"></div>
+    <h1>Categorías</h1>
+
+    <p th:if="${mensaje}" class="exito" th:text="${mensaje}">Categoría creada</p>
+    <p th:if="${error}" class="error" th:text="${error}">No se pudo</p>
+    <a th:href="@{/categorias/nueva}">Nueva categoría</a>
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="categoria : ${categorias}">
+                <td th:text="${categoria.nombre}">Almacén</td>
+                <td th:text="${categoria.descripcion != null} ? ${categoria.descripcion} : '-'">Productos de almacén</td>
+                <td>
+                    <a th:href="@{/categorias/{id}/editar(id=${categoria.id})}">Editar</a>
+                    <form th:action="@{/categorias/{id}/eliminar(id=${categoria.id})}" method="post" class="form-en-linea">
+                        <button type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+
+</html>

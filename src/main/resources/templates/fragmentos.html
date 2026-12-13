@@ -7,6 +7,7 @@
         <a th:href="@{/alertas}">Alertas</a>
         <a th:href="@{/historial}">Historial</a>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/productos}">Productos</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/categorias}">Categorías</a>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/depositos}">Depósitos</a>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/usuarios}">Usuarios</a>
         <span class="usuario-conectado">
