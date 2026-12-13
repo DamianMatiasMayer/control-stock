@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <title>Movimiento registrado</title>
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
+
 <body>
-    <h1>Movimiento registrado</h1>
+
 
     <div th:replace="~{fragmentos :: barra}"></div>
+
+    <h1>Movimiento registrado</h1>
 
     <table class="detalle">
         <tr>
@@ -54,4 +58,5 @@
 
     <p><a th:href="@{/stock}">Volver al stock</a></p>
 </body>
+
 </html>

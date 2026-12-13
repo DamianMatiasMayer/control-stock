@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <title>Registrar egreso</title>
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
+
 <body>
-    <h1>Registrar egreso</h1>
 
     <div th:replace="~{fragmentos :: barra}"></div>
+
+    <h1>Registrar egreso</h1>
 
     <p>
         <strong th:text="${existencia.producto.nombre}">Yerba 1 kg</strong>
@@ -32,9 +35,8 @@
             <label for="motivo">Motivo</label>
             <select id="motivo" th:field="*{motivo}">
                 <option value="">Elegí un motivo</option>
-                <option th:each="opcion : ${motivos}"
-                        th:value="${opcion}"
-                        th:text="${opcion.descripcion}">Venta</option>
+                <option th:each="opcion : ${motivos}" th:value="${opcion}" th:text="${opcion.descripcion}">Venta
+                </option>
             </select>
             <span class="error-campo" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}">Error</span>
         </div>
@@ -43,4 +45,5 @@
         <a th:href="@{/stock}">Cancelar</a>
     </form>
 </body>
+
 </html>

@@ -1,75 +1,176 @@
-body {
-    font-family: Arial, sans-serif;
-    margin: 2rem;
-    color: #222;
+/* ===== Colores y medidas comunes (variables CSS) ===== */
+:root {
+    --color-primario: #1f5fa8;
+    --color-primario-oscuro: #174a84;
+    --color-texto: #222;
+    --color-texto-suave: #666;
+    --color-borde: #d5dbe3;
+    --color-fondo: #f4f6f9;
+    --color-tarjeta: #ffffff;
+    --color-error: #b71c1c;
+    --color-exito: #1b5e20;
+    --radio: 6px;
 }
 
+/* ===== Base ===== */
+body {
+    font-family: Arial, sans-serif;
+    color: var(--color-texto);
+    background-color: var(--color-fondo);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem 3rem;
+}
+
+h1 {
+    color: var(--color-primario-oscuro);
+    font-size: 1.6rem;
+    margin: 0.5rem 0 1rem;
+}
+
+h2 {
+    font-size: 1.2rem;
+    margin-top: 2rem;
+}
+
+a {
+    color: var(--color-primario);
+}
+
+/* ===== Barra de navegación ===== */
+.barra {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 8px 12px;
+    margin-bottom: 1.25rem;
+}
+
+.barra > a {
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: var(--radio);
+}
+
+.barra > a:hover {
+    background-color: var(--color-fondo);
+}
+
+.usuario-conectado {
+    margin-left: auto;
+    color: var(--color-texto-suave);
+}
+
+.form-salir {
+    margin: 0;
+}
+
+/* ===== Botones y campos ===== */
+button {
+    background-color: var(--color-primario);
+    color: white;
+    border: none;
+    border-radius: var(--radio);
+    padding: 6px 14px;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: var(--color-primario-oscuro);
+}
+
+/* Los botones dentro de la tabla, más chicos y sin relleno de color */
+td button {
+    background-color: transparent;
+    color: var(--color-primario);
+    border: 1px solid var(--color-primario);
+    padding: 3px 10px;
+}
+
+td button:hover {
+    background-color: var(--color-primario);
+    color: white;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+select {
+    padding: 6px 8px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    font-size: 0.9rem;
+    background-color: white;
+}
+
+form label {
+    margin-right: 6px;
+}
+
+/* Separación entre un botón y el enlace "Cancelar" o "Limpiar" que lo sigue */
+button + a {
+    margin-left: 10px;
+}
+
+/* ===== Tablas ===== */
 table {
     border-collapse: collapse;
     width: 100%;
+    background-color: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    margin-top: 0.75rem;
 }
 
 th, td {
-    border: 1px solid #ccc;
-    padding: 0.5rem;
+    border-bottom: 1px solid var(--color-borde);
+    padding: 0.55rem 0.75rem;
     text-align: left;
 }
 
 th {
-    background-color: #f0f0f0;
+    background-color: #e9eef5;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
 }
 
-.stock-bajo {
-    background-color: #ffe0e0;
+tbody tr:hover {
+    background-color: #f8fafc;
 }
 
-.referencia {
-    font-size: 0.9rem;
-    color: #666;
-}
-
-
-.campo {
-    margin-bottom: 1rem;
-}
-
-.campo label {
-    display: block;
-    font-weight: bold;
-}
-
-.mensaje-error {
-    background-color: #ffe0e0;
-    border: 1px solid #d33;
-    padding: 0.75rem;
-}
-
-.error-campo {
-    color: #c00;
-    font-size: 0.9rem;
-}
-
-.mensaje-alerta {
-    background-color: #fff4d6;
-    border: 1px solid #d9a400;
-    padding: 0.75rem;
-    margin-top: 1rem;
+td a {
+    margin-right: 8px;
 }
 
 .detalle {
     width: auto;
 }
 
+.detalle th {
+    text-transform: none;
+}
+
+.stock-bajo,
+tbody tr.stock-bajo:hover {
+    background-color: #ffe9e9;
+}
+
+/* ===== Filtros y paginación ===== */
 .filtros {
+    background-color: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 10px 12px;
     margin-bottom: 1rem;
 }
 
-.filtros label {
-    margin-right: 0.25rem;
-}
-
 .filtros select,
-.filtros input[type="text"] {
+.filtros input {
     margin-right: 1rem;
 }
 
@@ -78,45 +179,93 @@ th {
     margin-right: 1rem;
 }
 
-.barra {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 8px 0 12px;
-    margin-bottom: 16px;
-    border-bottom: 1px solid #ccc;
+.referencia {
+    font-size: 0.9rem;
+    color: var(--color-texto-suave);
 }
 
-.usuario-conectado {
-    margin-left: auto;
+/* ===== Formularios de egreso, ingreso y transferencia ===== */
+.campo {
+    margin-bottom: 1rem;
 }
 
-.form-salir {
-    margin: 0;
+.campo label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+/* ===== Mensajes ===== */
+.exito,
+.error,
+.mensaje-error,
+.mensaje-alerta {
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radio);
+    border-left: 4px solid;
 }
 
 .exito {
-    color: #1b5e20;
-    background: #e8f5e9;
-    padding: 8px;
+    color: var(--color-exito);
+    background-color: #e8f5e9;
 }
 
-/* Mensajes de error */
-.error {
-    color: #b71c1c;
+.error,
+.mensaje-error {
+    color: var(--color-error);
+    background-color: #fdecea;
 }
 
-/* Dentro de un formulario, el error va al lado del campo y no corta el renglón */
-form .error {
+.mensaje-alerta {
+    background-color: #fff4d6;
+    border-color: #d9a400;
+    margin-top: 1rem;
+}
+
+/* Errores de un campo: texto rojo al lado del campo, sin recuadro */
+form .error,
+.error-campo {
     display: inline;
+    color: var(--color-error);
+    background: none;
+    border: none;
+    padding: 0;
     margin: 0 12px 0 4px;
+    font-size: 0.9rem;
 }
 
 .form-en-linea {
     display: inline;
-    margin-left: 8px;
+    margin-left: 4px;
 }
 
-td a {
-    margin-right: 8px;
+/* ===== Pantalla de login: una tarjeta centrada ===== */
+.login {
+    max-width: 340px;
+    margin: 12vh auto 0;
+    background-color: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 1.5rem 2rem 2rem;
+}
+
+.login h1 {
+    text-align: center;
+}
+
+.login label {
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.login input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 4px;
+}
+
+.login button {
+    width: 100%;
+    padding: 9px;
 }

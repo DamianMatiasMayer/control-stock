@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <title>Alertas de stock bajo</title>
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
+
 <body>
-    <h1>Alertas de stock bajo</h1>
+
 
     <div th:replace="~{fragmentos :: barra}"></div>
+
+    <h1>Alertas de stock bajo</h1>
 
     <p th:if="${mensaje}" class="exito" th:text="${mensaje}">Alerta atendida</p>
     <p th:if="${error}" class="error" th:text="${error}">No se pudo</p>
@@ -46,4 +50,5 @@
         </tbody>
     </table>
 </body>
+
 </html>
