@@ -1,0 +1,31 @@
+sequenceDiagram
+    actor Operador
+    participant TC as TransferenciaController
+    participant IS as InventarioService
+    participant ER as ExistenciaRepository
+    participant MR as MovimientoStockRepository
+    participant OB as AlertaStockBajoObserver
+
+    Operador->>TC: POST /transferencias (destino, cantidad)
+    TC->>TC: @Valid valida el formulario
+    TC->>IS: registrarTransferencia(origenId, destinoId, cantidad)
+    Note over IS: @Transactional: todo o nada
+    IS->>ER: findById(origenId)
+    IS->>ER: findByProductoIdAndDepositoId(producto, destino)
+    alt destino igual, no asignado o stock insuficiente (RN1)
+        IS-->>TC: excepción de negocio
+        TC-->>Operador: formulario con el mensaje, sin cambios
+    else todo correcto
+        IS->>ER: save(origen con la cantidad restada)
+        IS->>ER: save(destino con la cantidad sumada)
+        IS->>MR: save(EGRESO "Transferencia a ...")
+        IS->>MR: save(INGRESO "Transferencia desde ...")
+        IS->>OB: actualizar(egreso)
+        opt el origen quedó en el mínimo o por debajo (RN2)
+            OB->>OB: guarda la alerta
+        end
+        IS->>OB: actualizar(ingreso)
+        Note right of OB: un ingreso no genera alertas
+        IS-->>TC: movimiento de salida
+        TC-->>Operador: redirect a /movimientos/{id}
+    end

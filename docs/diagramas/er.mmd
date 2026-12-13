@@ -1,0 +1,56 @@
+erDiagram
+    CATEGORIA {
+        bigint id PK
+        varchar(50) nombre UK "not null"
+        varchar(200) descripcion
+    }
+    PRODUCTO {
+        bigint id PK
+        varchar(20) codigo UK "not null"
+        varchar(100) nombre "not null"
+        boolean activo "not null"
+        bigint categoria_id FK "not null"
+    }
+    DEPOSITO {
+        bigint id PK
+        varchar(50) nombre UK "not null"
+        varchar(150) direccion
+        boolean activo "not null"
+    }
+    EXISTENCIA {
+        bigint id PK
+        bigint producto_id FK "not null, unique con deposito_id"
+        bigint deposito_id FK "not null, unique con producto_id"
+        integer cantidad "not null, check >= 0"
+        integer stock_minimo "not null, check >= 0"
+    }
+    MOVIMIENTO_STOCK {
+        bigint id PK
+        bigint existencia_id FK "not null"
+        enum tipo "INGRESO o EGRESO, not null"
+        integer cantidad "not null, check >= 1"
+        timestamp fecha "not null"
+        varchar(200) motivo "not null"
+    }
+    ALERTA_STOCK {
+        bigint id PK
+        bigint existencia_id FK "not null"
+        bigint movimiento_id FK,UK "not null"
+        integer stock_al_momento "not null, check >= 0"
+        timestamp fecha "not null"
+        boolean atendida "not null"
+    }
+    USUARIO {
+        bigint id PK
+        varchar(30) username UK "not null"
+        varchar(100) password "hash BCrypt, not null"
+        enum rol "ADMIN u OPERADOR, not null"
+        boolean activo "not null"
+    }
+
+    CATEGORIA ||--o{ PRODUCTO : "clasifica"
+    PRODUCTO ||--o{ EXISTENCIA : "tiene stock en"
+    DEPOSITO ||--o{ EXISTENCIA : "guarda"
+    EXISTENCIA ||--o{ MOVIMIENTO_STOCK : "registra"
+    EXISTENCIA ||--o{ ALERTA_STOCK : "genera"
+    MOVIMIENTO_STOCK ||--o| ALERTA_STOCK : "dispara"

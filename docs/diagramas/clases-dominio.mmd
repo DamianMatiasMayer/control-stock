@@ -1,0 +1,79 @@
+classDiagram
+    class Categoria {
+        -Long id
+        -String nombre
+        -String descripcion
+    }
+    class Producto {
+        -Long id
+        -String codigo
+        -String nombre
+        -boolean activo
+    }
+    class Deposito {
+        -Long id
+        -String nombre
+        -String direccion
+        -boolean activo
+    }
+    class Existencia {
+        -Long id
+        -int cantidad
+        -int stockMinimo
+        +setCantidad(int cantidad)
+    }
+    class MovimientoStock {
+        -Long id
+        -TipoMovimiento tipo
+        -int cantidad
+        -LocalDateTime fecha
+        -String motivo
+    }
+    class AlertaStock {
+        -Long id
+        -int stockAlMomento
+        -LocalDateTime fecha
+        -boolean atendida
+        +marcarComoAtendida()
+    }
+    class Usuario {
+        -Long id
+        -String username
+        -String password
+        -Rol rol
+        -boolean activo
+    }
+    class TipoMovimiento {
+        <<enumeration>>
+        INGRESO
+        EGRESO
+    }
+    class Rol {
+        <<enumeration>>
+        ADMIN
+        OPERADOR
+    }
+    class MotivoEgreso {
+        <<enumeration>>
+        VENTA
+        ROTURA
+        VENCIMIENTO
+        USO_INTERNO
+        DEVOLUCION_PROVEEDOR
+        AJUSTE_INVENTARIO
+    }
+    class MotivoIngreso {
+        <<enumeration>>
+        COMPRA
+        DEVOLUCION_CLIENTE
+        AJUSTE_INVENTARIO
+    }
+
+    Producto "*" --> "1" Categoria : categoria
+    Existencia "*" --> "1" Producto : producto
+    Existencia "*" --> "1" Deposito : deposito
+    MovimientoStock "*" --> "1" Existencia : existencia
+    AlertaStock "*" --> "1" Existencia : existencia
+    AlertaStock "0..1" --> "1" MovimientoStock : movimiento
+    MovimientoStock ..> TipoMovimiento
+    Usuario ..> Rol

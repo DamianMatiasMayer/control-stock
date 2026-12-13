@@ -1,0 +1,19 @@
+flowchart TB
+    U["Navegador del usuario"]
+    SEC["<b>Spring Security</b><br>login · roles · CSRF · SeguridadConfig"]
+    V["<b>Vista</b> · Thymeleaf<br>stock · egreso · ingreso · transferencia · movimiento · alertas · historial<br>productos · categorías · depósitos · usuarios · login · error/403 · 4xx · 5xx"]
+    C["<b>Controller</b> · 12 controllers y el manejador de errores<br>Stock · Egreso · Ingreso · Transferencia · Movimiento · Alerta · Historial<br>Producto · Categoria · Deposito · Usuario · Login · ManejadorDeErrores"]
+    S["<b>Service</b> · reglas de negocio, @Transactional y patrón Observer<br>InventarioService · ProductoService · CategoriaService · DepositoService<br>UsuarioService · AlertaService · UsuarioDetailsService · AlertaStockBajoObserver"]
+    R["<b>Repository</b> · Spring Data JPA · 7 repositorios"]
+    DB[("<b>H2</b> en archivo · 7 tablas")]
+    E["<b>Entity</b> · modelo de dominio<br>Categoria · Producto · Deposito · Existencia · MovimientoStock · AlertaStock · Usuario"]
+
+    U -- "pedido HTTP" --> SEC
+    SEC -- "si tiene permiso" --> C
+    C -- "arma la pantalla" --> V
+    V -- "HTML" --> U
+    C -- "delega, con DTO validados" --> S
+    S -- "lee y guarda" --> R
+    R -- "SQL generado por Hibernate" --> DB
+    S -. "trabaja con" .-> E
+    R -. "devuelve" .-> E

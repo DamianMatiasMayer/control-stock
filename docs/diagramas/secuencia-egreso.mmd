@@ -1,0 +1,26 @@
+sequenceDiagram
+    actor Operador
+    participant EC as EgresoController
+    participant IS as InventarioService
+    participant ER as ExistenciaRepository
+    participant MR as MovimientoStockRepository
+    participant OB as AlertaStockBajoObserver
+    participant AR as AlertaStockRepository
+
+    Operador->>EC: POST /egresos (cantidad, motivo)
+    EC->>EC: @Valid valida el formulario
+    EC->>IS: registrarEgreso(existenciaId, cantidad, motivo)
+    IS->>ER: findById(existenciaId)
+    alt cantidad mayor al stock (RN1)
+        IS-->>EC: StockInsuficienteException
+        EC-->>Operador: formulario con el mensaje de error
+    else hay stock suficiente
+        IS->>ER: save(existencia con la cantidad descontada)
+        IS->>MR: save(movimiento)
+        IS->>OB: actualizar(movimiento)
+        opt cantidad menor o igual al mínimo (RN2)
+            OB->>AR: save(alerta)
+        end
+        IS-->>EC: movimiento
+        EC-->>Operador: redirect a /movimientos/{id}
+    end

@@ -1,0 +1,23 @@
+flowchart LR
+    OP(["👤 Operador"])
+    AD(["👤 Administrador"])
+
+    subgraph SIS["Control de Stock"]
+        direction TB
+        CU3(["CU3 · Iniciar sesión"])
+        CU9(["CU9 · Consultar stock"])
+        CU1(["CU1 · Registrar egreso"])
+        CU6(["CU6 · Registrar ingreso"])
+        CU11(["CU11 · Transferir entre depósitos"])
+        CU2(["CU2 · Consultar movimiento"])
+        CU7(["CU7 · Ver y atender alertas"])
+        CU8(["CU8 · Historial de movimientos"])
+        CU5(["CU5 · Gestionar productos"])
+        CU4(["CU4 · Gestionar categorías"])
+        CU10(["CU10 · Gestionar depósitos"])
+        CU12(["CU12 · Administrar usuarios"])
+    end
+
+    OP --- CU3 & CU9 & CU1 & CU6 & CU11 & CU2 & CU7 & CU8
+    AD --- CU5 & CU4 & CU10 & CU12
+    AD -. "hereda todo lo del operador" .-> OP

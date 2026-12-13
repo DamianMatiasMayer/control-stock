@@ -1,0 +1,25 @@
+classDiagram
+    class InventarioService {
+        <<Subject>>
+        -List~ObservadorStock~ observadores
+        +registrarEgreso(Long existenciaId, int cantidad, String motivo) MovimientoStock
+        +registrarIngreso(Long existenciaId, int cantidad, String motivo) MovimientoStock
+        +registrarTransferencia(Long origenId, Long depositoDestinoId, int cantidad) MovimientoStock
+        -notificarObservadores(MovimientoStock movimiento)
+    }
+    class ObservadorStock {
+        <<interface>>
+        +actualizar(MovimientoStock movimiento)
+    }
+    class AlertaStockBajoObserver {
+        <<ConcreteObserver>>
+        +actualizar(MovimientoStock movimiento)
+    }
+    class AlertaStockRepository {
+        <<interface>>
+    }
+    note for AlertaStockBajoObserver "Solo reacciona a los EGRESOS: si la cantidad<br>queda en el mínimo o por debajo, guarda una AlertaStock"
+
+    InventarioService "1" o--> "*" ObservadorStock : avisa cada movimiento
+    ObservadorStock <|.. AlertaStockBajoObserver : implementa
+    AlertaStockBajoObserver --> AlertaStockRepository : guarda la alerta
