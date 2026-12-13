@@ -116,3 +116,7 @@ form .error {
     display: inline;
     margin-left: 8px;
 }
+
+td a {
+    margin-right: 8px;
+}
