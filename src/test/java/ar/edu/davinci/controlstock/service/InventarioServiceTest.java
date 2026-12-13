@@ -161,4 +161,65 @@ class InventarioServiceTest {
         assertEquals(0, existenciaRepository.findById(e.getId()).get().getCantidad());
     }
 
+    @Test
+    void transferencia_mueveLaCantidadYGuardaDosMovimientos() {
+        Existencia origen = existenciaRepository.save(new Existencia(yerba, central, 20, 5));
+        Existencia destino = existenciaRepository.save(new Existencia(yerba, norte, 5, 2));
+
+        inventarioService.registrarTransferencia(origen.getId(), norte.getId(), 8);
+
+        int enOrigen = existenciaRepository.findById(origen.getId()).get().getCantidad();
+        int enDestino = existenciaRepository.findById(destino.getId()).get().getCantidad();
+        assertEquals(12, enOrigen);
+        assertEquals(13, enDestino);
+        assertEquals(25, enOrigen + enDestino); // el total del producto no cambia
+        assertEquals(2, movimientoStockRepository.count());
+    }
+
+    @Test
+    void transferenciaMayorAlStock_noCambiaNingunDeposito() {
+        Existencia origen = existenciaRepository.save(new Existencia(yerba, central, 10, 3));
+        Existencia destino = existenciaRepository.save(new Existencia(yerba, norte, 5, 2));
+
+        assertThrows(StockInsuficienteException.class,
+                () -> inventarioService.registrarTransferencia(origen.getId(), norte.getId(), 15));
+        assertEquals(10, existenciaRepository.findById(origen.getId()).get().getCantidad());
+        assertEquals(5, existenciaRepository.findById(destino.getId()).get().getCantidad());
+        assertEquals(0, movimientoStockRepository.count());
+    }
+
+    @Test
+    void transferenciaAUnDepositoDondeNoEstaAsignado_seRechaza() {
+        Existencia origen = existenciaRepository.save(new Existencia(yerba, central, 10, 3));
+
+        assertThrows(OperacionNoPermitidaException.class,
+                () -> inventarioService.registrarTransferencia(origen.getId(), norte.getId(), 5));
+        assertEquals(10, existenciaRepository.findById(origen.getId()).get().getCantidad());
+        assertEquals(0, movimientoStockRepository.count());
+    }
+
+    @Test
+    void transferenciaAlMismoDeposito_seRechaza() {
+        Existencia origen = existenciaRepository.save(new Existencia(yerba, central, 10, 3));
+
+        assertThrows(OperacionNoPermitidaException.class,
+                () -> inventarioService.registrarTransferencia(origen.getId(), central.getId(), 5));
+        assertEquals(10, existenciaRepository.findById(origen.getId()).get().getCantidad());
+    }
+
+    @Test
+    void transferenciaQueDejaElOrigenBajo_generaAlertaSoloEnElOrigen() {
+        Existencia origen = existenciaRepository.save(new Existencia(yerba, central, 10, 3));
+        existenciaRepository.save(new Existencia(yerba, norte, 0, 10));
+
+        inventarioService.registrarTransferencia(origen.getId(), norte.getId(), 8);
+
+        // Central queda en 2 (mínimo 3): alerta. Norte queda en 8 (mínimo 10): sigue
+        // bajo, pero recibió mercadería
+        assertEquals(1, alertaStockRepository.count());
+        AlertaStock alerta = alertaStockRepository.findAll().get(0);
+        assertEquals(origen.getId(), alerta.getExistencia().getId());
+        assertEquals(2, alerta.getStockAlMomento());
+    }
+
 }
