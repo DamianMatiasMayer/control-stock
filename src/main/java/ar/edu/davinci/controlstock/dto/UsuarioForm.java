@@ -11,6 +11,7 @@ public class UsuarioForm {
     @Size(max = 30, message = "El usuario puede tener hasta 30 caracteres")
     private String username;
 
+    @NotNull(message = "Ingresá la contraseña")
     @Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres")
     private String password;
 

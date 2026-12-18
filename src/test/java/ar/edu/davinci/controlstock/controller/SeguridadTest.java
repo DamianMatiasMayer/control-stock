@@ -6,8 +6,11 @@ import static org.springframework.security.test.web.servlet.response.SecurityMoc
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -116,6 +119,41 @@ class SeguridadTest {
                         .param("password", "intruso123")
                         .param("rol", "ADMIN"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "operador", roles = "OPERADOR")
+    void operador_noPuedeEntrarALaConsolaH2() throws Exception {
+        mockMvc.perform(get("/h2-console"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "operador", roles = "OPERADOR")
+    void lasPaginasMandanCabecerasDeSeguridad() throws Exception {
+        mockMvc.perform(get("/stock"))
+                .andExpect(header().string("Content-Security-Policy", containsString("default-src 'self'")))
+                .andExpect(header().string("Content-Security-Policy", containsString("frame-ancestors 'none'")))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("X-Frame-Options", "SAMEORIGIN"))
+                .andExpect(header().string("Referrer-Policy", "same-origin"));
+    }
+
+    @Test
+    void elLoginTambienMandaLaPoliticaDeContenido() throws Exception {
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(header().exists("Content-Security-Policy"));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void crearUsuarioSinContrasena_vuelveAlFormularioSinError500() throws Exception {
+        mockMvc.perform(post("/usuarios").with(csrf())
+                        .param("username", "sinclave")
+                        .param("rol", "OPERADOR"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("usuario-form"));
     }
 
     @Test
